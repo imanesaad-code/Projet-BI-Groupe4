@@ -68,7 +68,6 @@ Département d'Informatique
 {\fontsize{26}{32}\selectfont\bfseries\color{encre}Analyse du trafic et de la\\bande passante WAN\par}
 \medskip{\color{encre}\rule{\linewidth}{1.1pt}}\par
 \medskip
-{\large Suivi des liaisons intersites de janvier à juin 2026\par}
 \vfill
 \begin{minipage}[t]{.51\linewidth}\raggedright
 {\large\bfseries Réalisé par}\\[8pt]
@@ -376,14 +375,13 @@ Moyenne&Le prestataire ne couvre que 57 liaisons sur 60.&Demander les relevés d
 \item Les données internes sont simulées : les résultats ne décrivent pas un réseau réel.
 \item Les deux sources n'ont pas la même fréquence et le fichier externe n'a pas d'heure. La comparaison par mois situe les observations mais ne prouve pas une cause.
 \item Dix relevés ont des octets entrants nuls malgré un débit positif. Ils ne sont pas filtrés, les volumes sont donc à lire avec prudence.
-\item Le rechargement complet ne garde pas l'historique des changements de capacité.
 \end{itemize}
 \subsection{Difficultés rencontrées}
 La partie la plus difficile pour nous a été le choix des KPI et la réalisation du tableau de bord. Nous n'avions pas encore assez d'expérience pour savoir quels indicateurs sont vraiment utiles à la décision, et Power BI était un nouveau logiciel pour nous. Nous sommes repartis des besoins décisionnels pour choisir les indicateurs, puis nous avons appris l'outil au fur et à mesure.
 
 La comparaison des deux sources, qui n'ont pas le même grain, nous a aussi demandé de la réflexion.
 \subsection{Perspectives}
-Nous pourrions conserver l'historique des capacités avec une dimension à évolution lente de type 2 et demander au prestataire des mesures horodatées.
+Nous pourrions travailler sur des données réelles et utiliser les versions payantes des logiciels.
 
 \liminaire{Conclusion}
 Ce projet nous a permis de réaliser les étapes d'une solution décisionnelle : la base opérationnelle, l'entrepôt, l'ETL avec ses contrôles, le cube et le tableau de bord. Sur les 57 liaisons observées, 18 ont atteint le seuil de 80\pc. Les cas de Tizi Ouzou et de Batna sont les premiers à examiner. Avant d'augmenter une capacité, il faut vérifier les conditions de mesure et compléter les données du prestataire.
