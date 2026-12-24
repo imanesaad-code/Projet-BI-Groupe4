@@ -1,0 +1,14 @@
+﻿CREATE MEMBER CURRENTCUBE.[Measures].[KPI4 Liaisons saturées %] AS
+  IIF(COUNT(NONEMPTY(
+    EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+    {[Measures].[Nombre de relevés prestataire]}
+  )) = 0, NULL,
+    100.0 * COUNT(FILTER(NONEMPTY(
+    EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+    {[Measures].[Nombre de relevés prestataire]}
+  ), [Measures].[Occupation max] >= 80)) / COUNT(NONEMPTY(
+    EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+    {[Measures].[Nombre de relevés prestataire]}
+  ))
+  ),
+  FORMAT_STRING = "#,##0.00";

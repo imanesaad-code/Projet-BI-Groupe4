@@ -1,0 +1,27 @@
+﻿-- Exécuter en MDX sur Cube_WAN. B sélectionne le premier mois du calendrier V2 (janvier 2026).
+WITH
+ MEMBER [Measures].[Observees test] AS COUNT(NONEMPTY(
+    EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+    {[Measures].[Nombre de relevés prestataire]}
+  ))
+ MEMBER [Measures].[Saturees test] AS COUNT(FILTER(NONEMPTY(
+    EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+    {[Measures].[Nombre de relevés prestataire]}
+  ), [Measures].[Occupation max] >= 80))
+ MEMBER [Measures].[KPI4 test] AS IIF(COUNT(NONEMPTY(
+    EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+    {[Measures].[Nombre de relevés prestataire]}
+  )) = 0, NULL,
+    100.0 * COUNT(FILTER(NONEMPTY(
+    EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+    {[Measures].[Nombre de relevés prestataire]}
+  ), [Measures].[Occupation max] >= 80)) / COUNT(NONEMPTY(
+    EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+    {[Measures].[Nombre de relevés prestataire]}
+  ))
+  ), FORMAT_STRING = "0.00"
+SELECT {[Measures].[Saturees test], [Measures].[Observees test],
+        [Measures].[KPI4 test], [Measures].[KPI4 Liaisons saturées %]} ON COLUMNS,
+ {[Liaison].[Emplacement].DefaultMember} +
+ [Liaison].[Emplacement].[Region].Members ON ROWS
+FROM [Cube_WAN];

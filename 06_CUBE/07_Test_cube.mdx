@@ -1,0 +1,8 @@
+﻿-- SSMS : ouvrir une requête MDX sur Analysis Services, base Cube_WAN.
+SELECT {[Measures].[Nombre de relevés trafic],
+[Measures].[Nombre de relevés prestataire],
+[Measures].[Débit entrant moyen],
+[Measures].[Débit sortant moyen],
+[Measures].[KPI2 Taux d erreur moyen %],
+[Measures].[KPI4 Liaisons saturées %]} ON COLUMNS
+FROM [Cube_WAN];
