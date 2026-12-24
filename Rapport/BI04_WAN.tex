@@ -45,10 +45,11 @@ pdfauthor={REMDANI Mayas, SAAD Imane, SOUTTOU Zineddine, SIDI AHMED Aghiles}}
 \newcommand{\figcap}[1]{\begingroup\captionof{figure}{#1}\ifdefined\repereBI\label{\repereBI}\fi\endgroup}
 \newcommand{\tableau}[2]{\par\smallskip\begingroup\small\renewcommand{\arraystretch}{1.22}\begin{tabularx}{\linewidth}{@{}#1@{}}\toprule#2\bottomrule\end{tabularx}\endgroup\par}
 \newcommand{\schema}[1]{\par\smallskip\begingroup\centering\begin{tikzpicture}[font=\small\sffamily,trait/.style={draw=encre,thick},fleche/.style={trait,->,>=stealth}]#1\end{tikzpicture}\par\endgroup}
-\newcommand{\preuve}[3]{\par\begingroup\centering\includegraphics[width=#1\linewidth]{figs/#2.png}\par\figcap{#3}\endgroup}
-\newcommand{\duo}[5]{\par\begingroup\centering\includegraphics[width=#1\linewidth]{figs/#2.png}\hspace{.04\linewidth}\includegraphics[width=#3\linewidth]{figs/#4.png}\par\figcap{#5}\endgroup}
+\newcommand{\preuve}[3]{\par\begingroup\centering\includegraphics[width=#1\linewidth]{figs/#2}\par\figcap{#3}\endgroup}
+\newcommand{\duo}[5]{\par\begingroup\centering\includegraphics[width=#1\linewidth]{figs/#2}\hspace{.04\linewidth}\includegraphics[width=#3\linewidth]{figs/#4.png}\par\figcap{#5}\endgroup}
 \newcommand{\coche}{\tikz[baseline=-.4ex]\draw[accent,line width=1.1pt] (0,0)--(.08,-.08)--(.26,.15);}
 \usepackage{needspace}
+\usepackage{fancyvrb}
 \begin{document}
 \pagenumbering{gobble}
 \begin{titlepage}
@@ -178,7 +179,7 @@ Le modèle contient huit entités : la géographie (région, wilaya, commune, si
 \endgroup
 \begingroup\captionof{figure}{Entités, identifiants et cardinalités du modèle opérationnel}\label{fig:mcd}\endgroup
 \subsection{Modèle relationnel}
-\begingroup
+\begingroup\small\setlength{\parskip}{2pt}\linespread{1.0}\selectfont
 
 \newcommand{\rel}[2]{\par\hangindent=8mm\hangafter=1\textbf{\color{encre}#1}\enspace(#2)\par}
 \newcommand{\fk}[1]{\textit{\##1}}
@@ -192,7 +193,14 @@ Le modèle contient huit entités : la géographie (région, wilaya, commune, si
 \rel{ReleveTrafic}{\underline{ReleveID}, DateHeureReleve, DebitEntrant\_Mbps, DebitSortant\_Mbps, OctetsEntrants, OctetsSortants, TauxErreur\_Pct, \fk{InterfaceID}}
 \src{Une clé primaire est soulignée. Le symbole \# désigne une clé étrangère.}
 \endgroup
-\figcap{Modèle relationnel des huit tables de WAN\_OLTP}
+\clearpage
+La figure~\ref{fig:relations} présente les huit tables de \mot{WAN_OLTP}. Chaque flèche relie la clé primaire de la table de référence à la clé étrangère de la table qui l'utilise.
+\begingroup\centering
+\includegraphics[width=\linewidth]{figs/WAN_OLTP.pdf}\par
+\captionof{figure}{Modèle relationnel des huit tables de WAN\_OLTP}\label{fig:relations}
+\endgroup
+\textbf{Lecture du modèle.} Les deux clés \mot{SiteSourceID} et \mot{SiteCibleID} de \mot{LiaisonWAN} désignent les deux extrémités d'une liaison. Elles référencent toutes deux \mot{Site.SiteID}. Pour rattacher un relevé à une liaison, on passe par \mot{InterfaceReseau} en utilisant d'abord \mot{InterfaceID}, puis \mot{LiaisonID}.
+\clearpage
 \subsection{Règles de gestion}
 \begin{itemize}
 \item Un site appartient à une commune et peut héberger plusieurs routeurs.
@@ -248,15 +256,18 @@ Règle&Une ligne par jour&Une référence inconnue n'est pas chargée\\}
 Surveiller le trafic&\coche&\coche&\coche\\
 Suivre les déclarations&\coche&\coche&---\\}
 \tabcap{Matrice Bus des processus et des dimensions}
-\subsection{Constellation}
-\schema{
-\foreach \a/\x/\y/\t in {d/0/0/Dim\_Date,l/0/-5.1/Dim\_Liaison,i/-5.5/-5.1/Dim\_Interface}{
-\node[draw=encre,fill=brume,minimum width=4.4cm,minimum height=1.27cm,align=center] (\a) at (\x,\y){\bfseries\t};}
-\node[draw=encre,fill=encre,text=white,minimum width=5.9cm,minimum height=2cm,align=center] (t) at (-4.5,-2.55){\bfseries Fait\_Trafic\\ReleveID, DateKey, LiaisonKey\\InterfaceKey, DateHeureReleve\\Débits, octets, taux d'erreur};
-\node[draw=encre,fill=encre,text=white,minimum width=5.9cm,minimum height=2cm,align=center] (p) at (4.5,-2.55){\bfseries Fait\_Prestataire\\LiaisonKey, DateKey\\RefReleveExterne, Prestataire\\Capacité, occupation, perte};
-\foreach \a/\b in {d/t,d/p,l/t,l/p,i/t}\draw[fleche] (\a)--node[fill=white,inner sep=1pt,font=\scriptsize]{$1:N$}(\b);}
-\figcap{Constellation de WAN\_DW et relations entre dimensions et faits}
-Nous avons choisi la constellation car elle garde le grain de chaque source. Les deux faits ne sont jamais joints ligne par ligne : on les agrège d'abord par liaison et par mois, sinon une déclaration serait comptée plusieurs fois.
+\clearpage
+\subsection{Modèle en constellation de l'entrepôt}
+\preuve{1}{Figure_5}{Constellation de WAN\_DW et relations entre dimensions et faits}
+Les deux tables de faits partagent \mot{Dim_Date} et \mot{Dim_Liaison}. Chaque relevé de \mot{Fait_Trafic} est identifié par \mot{ReleveID} et se rattache aussi à \mot{Dim_Interface}. Le prestataire décrit une liaison entière par jour. Dans \mot{Fait_Prestataire}, les deux clés étrangères \mot{LiaisonKey} et \mot{DateKey} forment donc ensemble la clé primaire.
+
+Pour comparer les deux sources, nous agrégeons séparément les faits par liaison et par mois avant de les rapprocher. Ainsi, les différents relevés d'une interface ne multiplient pas artificiellement le nombre de déclarations du prestataire.
+
+\clearpage
+\titre{Origine des données de chaque table}
+\preuve{.95}{Origines_WAN}{Alimentation des trois dimensions et des deux tables de faits par le package SSIS 03}
+Après validation, le CSV alimente la table \mot{ods_RelevePrestataire}. Le package construit le calendrier du 1\textsuperscript{er} janvier au 31 décembre 2026 à partir des dates extrêmes des relevés internes. Pour \mot{Dim_Liaison}, il consulte \mot{ods_Site} deux fois, pour le site source et le site cible. La commune, la wilaya et la région décrivent le site source.
+
 \subsection{Additivité des mesures}
 \tableau{P{3cm}Y}{\textbf{Type}&\textbf{Mesures et règle}\\\midrule
 Additives&Octets : on peut les additionner.\\
@@ -268,21 +279,16 @@ Non additives&Taux d'erreur, d'occupation et de perte : moyenne ou maximum, jama
 \renewcommand{\droite}{ETL et qualité}
 \section{Intégration et qualité des données}
 \subsection{Architecture}
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={draw=encre,fill=brume,rounded corners=2pt,align=center,font=\small,minimum height=.87cm,minimum width=2.5cm},>=stealth]
-\node(s) at (0,0){WAN\_OLTP};\node(c) at (0,-1.5){CSV};
-\node(t) at (3.45,-1.5){Staging};\node(o) at (3.45,0){ODS};
-\node(d) at (6.85,0){WAN\_DW};\node(a) at (10.15,0){Cube SSAS};
-\node(b) at (10.15,-1.5){Power BI};\node(j) at (6.85,-1.5){Journal ETL};
-\draw[->] (s)--node[above,draw=none,fill=none,minimum width=0cm,minimum height=0cm]{01}(o);
-\draw[->](c)--node[above,draw=none,fill=none,minimum width=0cm,minimum height=0cm]{02}(t);
-\draw[->](t)--(o);\draw[->](o)--node[above,draw=none,fill=none,minimum width=0cm,minimum height=0cm]{03}(d);
-\draw[->](d)--(a);\draw[->](a)--(b);
-\draw[dashed,->](o.south east)--(j.north west);\draw[dashed,->](d)--(j);
-\end{tikzpicture}
-\figcap{De la collecte à la restitution et au contrôle des lots}
-\end{center}
+Les mesures internes et les déclarations du prestataire suivent deux circuits de préparation. Elles se rejoignent dans l'entrepôt, où les dimensions Date et Liaison permettent de comparer les deux sources sur une même période.
+\preuve{1}{Architecture}{Architecture décisionnelle du réseau WAN, des sources à Power BI}
 La base \mot{WAN_ODS} contient la zone de staging et l'ODS. Nous avons choisi l'ETL pour nettoyer les données avant de les charger dans l'entrepôt. Le chargement est complet : les tables sont vidées puis rechargées à chaque lot.
+
+\clearpage
+\titre{Parcours des données au cours d'un lot}
+Le lanceur exécute les packages dans l'ordre 01, 02 puis 03. Les flèches verticales suivent le traitement. Les flèches latérales signalent les lignes du CSV écartées du chargement.
+\preuve{1}{Flux_ETL}{Contrôle des déclarations et chargement des faits dans WAN\_DW}
+Sur les 65\,427 lignes extraites, 65\,150 sont des relevés de trafic. Le package 03 écarte 30 doublons et place 35 anomalies dans \mot{ods_Rejet_Trafic}. Il reste donc $65\,150-30-35=65\,085$ relevés dans \mot{Fait_Trafic}. Les quatre corrections du CSV sont incluses dans les 94 lignes valides.
+\clearpage
 \subsection{Les trois packages SSIS}
 \textbf{Package 01 : extraction de WAN\_OLTP.} Il charge les huit tables dans l'ODS et corrige les libellés.
 \duo{0.33}{p1}{0.29}{ods}{Package 01 et effectifs de l'ODS}
@@ -290,7 +296,7 @@ La base \mot{WAN_ODS} contient la zone de staging et l'ODS. Nous avons choisi l'
 \duo{0.14}{p2}{0.34}{csv}{Package 02 et répartition des 100 lignes}
 \textbf{Package 03 : chargement de l'entrepôt.} Il charge d'abord les dimensions, puis les faits.
 \duo{0.55}{p3}{0.27}{dw}{Package 03 et effectifs de l'entrepôt}
-\subsection{Règles de qualité}
+\clearpage\subsection{Règles de qualité}
 \tableau{P{3cm}YP{4.6cm}}{\textbf{Traitement}&\textbf{Cas}&\textbf{Action}\\\midrule
 Correction&Espaces, majuscules et minuscules, accents, formats de date&Harmonisation puis chargement\\
 Rejet (CSV)&Même référence pour deux liaisons différentes&Les deux lignes sont écartées\\
@@ -308,14 +314,17 @@ Trafic vers DW&65\,150&0&30&35&65\,085\\}
 Le script \mot{09_Executer.py} lance les trois packages et enregistre les compteurs dans la table \mot{etl_Journal_Execution}. Après deux lots, les résultats sont identiques, ce qui montre que le chargement est reproductible. Les contrôles SQL vérifient aussi les références et la concordance des sommes entre l'ODS et l'entrepôt.
 \preuve{1}{audit}{Journal des exécutions : lignes lues, rejetées et chargées}
 
-\bigskip
+\clearpage
 \renewcommand{\droite}{Cube et analyses}
 \section{Cube et analyses}
 \subsection{Le cube SSAS}
+\preuve{1}{Restitution}{Alimentation du cube SSAS à partir de l’entrepôt WAN\_DW}
+Lors du traitement du cube, Analysis Services lit les faits et les dimensions de \mot{WAN_DW}. Dans Power BI Desktop, la sélection d'une région ou d'un mois interroge le cube sur ce périmètre. Après un nouveau chargement de l'entrepôt, il faut retraiter le cube pour rendre les nouvelles données visibles.
+
 Le cube \mot{Cube_WAN} contient deux groupes de mesures (Trafic et Prestataire). Nous pouvons détailler par région puis wilaya (\textit{drill-down}), remonter (\textit{roll-up}), filtrer un mois (\textit{slice}), croiser plusieurs filtres (\textit{dice}) et échanger les lignes et les colonnes (\textit{pivot}).
 \preuve{1}{globalres}{Résultats globaux du cube}
 \preuve{.85}{reg}{Résultats par région}
-\subsection{Les cinq requêtes analytiques}
+\clearpage\subsection{Les cinq requêtes analytiques}
 Les requêtes SQL complètes sont dans le fichier \mot{14_Captures.sql}.
 \needspace{8cm}
 \titre{Q1. Comment évolue le débit entrant par site ?}
@@ -338,17 +347,134 @@ Au total, 27 liaisons sont en alerte : 12 pour l'occupation seule, 9 pour la per
 Chaque source est d'abord agrégée par liaison et par mois, puis les deux résultats sont joints.
 \preuve{.70}{ss28}{LNK-017 : utilisation interne et déclarations par mois}
 De février à avril, l'utilisation interne change peu (25,72 à 26,09\pc), alors que l'occupation déclarée passe de 83 à 88\pc. Dans le même temps, la capacité déclarée passe de 500 à 200 Mbit/s. La hausse de l'occupation ne prouve donc pas une hausse du trafic.
+\clearpage
+\renewcommand{\droite}{Indicateurs de performance}
 \subsection{Les quatre KPI}
-\tableau{P{3.4cm}YrP{3.5cm}}{\textbf{KPI}&\textbf{Calcul}&\textbf{Valeur}&\textbf{Utilité}\\\midrule
-KPI1. Utilisation entrante&Moyenne de (débit entrant / bande passante)&12,14\pc&Comparer la charge des interfaces\\
-KPI2. Taux d'erreur&Moyenne des taux d'erreur internes&0,751\pc&Surveiller la qualité\\
-KPI3. Occupation&Moyenne des occupations déclarées&61,06\pc&Suivre le prestataire\\
-KPI4. Liaisons saturées&Liaisons ayant atteint 80\pc{} / liaisons observées (18/57)&31,6\pc&Fixer les priorités\\}
-\tabcap{Définition et valeurs des quatre KPI sur le semestre}
-Les trois liaisons sans déclaration ne sont pas comptées dans le KPI4, car nous ne savons pas si elles sont saturées.
+Les quatre indicateurs sont des mesures calculées en MDX dans \mot{Cube_WAN}. Les résultats ci-dessous couvrent janvier à juin 2026, toutes régions confondues. Les trois premiers donnent le même poids à chaque relevé de leur source. Le quatrième donne le même poids à chaque liaison observée. En l'absence d'observation, le cube renvoie une valeur vide.
+\preuve{1}{Indicateurs}{Les quatre indicateurs calculés dans le cube WAN}
+
+\titre{KPI 1 --- Quelle part de la capacité entrante est utilisée ?}
+Pour chaque relevé $i$ de \mot{Fait_Trafic}, nous divisons le débit entrant $D_i$ par la bande passante $B_i$ de l'interface correspondante dans \mot{Dim_Interface}. Les deux grandeurs sont exprimées en Mbit/s. Le cube calcule ensuite la moyenne des $N$ pourcentages.
+\[
+ U_i=100\,\frac{D_i}{B_i}
+ \qquad\qquad
+ \mathrm{KPI}_1=\frac{\sum_{i=1}^{N} U_i}{N} = 12{,}14\,\%.
+\]
+\par{\small\bfseries\color{accent}Code MDX du KPI 1 dans \texttt{Cube\_WAN}}\par
+\begingroup\linespread{1}\selectfont
+\begin{Verbatim}[fontsize=\small,frame=leftline,rulecolor=\color{accent},framerule=1.5pt,framesep=7pt,xleftmargin=10pt,formatcom=\color{encre}]
+CREATE MEMBER CURRENTCUBE.[Measures].[KPI1 Utilisation moyenne %] AS
+  IIF(
+    [Measures].[Nombre de relevés trafic] = 0,
+    NULL,
+    [Measures].[Utilisation entrante totale]
+    / [Measures].[Nombre de relevés trafic]
+  ),
+  FORMAT_STRING = "#,##0.00";
+\end{Verbatim}
+\endgroup
+\textbf{Exemple de calcul.} À titre illustratif, un débit de 50 Mbit/s représente 50\pc{} sur une interface de 100 Mbit/s et 10\pc{} sur une interface de 500 Mbit/s. Les deux relevés donnent une moyenne de 30\pc. Diviser la somme des débits par celle des capacités donnerait 16,67\pc{} et accorderait plus de poids à la grande interface.
+
+\textbf{Lecture du résultat.} Sur les 65\,085 relevés internes, la charge entrante moyenne atteint 12,14\pc. LNK-011 arrive en tête du classement avec 26,00\pc, soit plus du double de la moyenne. Ce classement aide à choisir les liaisons à examiner aux heures de pointe. Une moyenne semestrielle faible peut masquer des pics courts.
+
+\textbf{Décision.} Avant de réduire ou d'augmenter une capacité, nous examinons les pointes par interface et le débit sortant, que ce KPI ne prend pas en compte.
 
 \clearpage
-\renewcommand{\droite}{Tableau de bord}
+\titre{KPI 2 --- Où les interfaces présentent-elles le plus d'erreurs ?}
+Le champ \mot{TauxErreur_Pct} de \mot{Fait_Trafic} contient un taux déjà exprimé en pourcentage. Pour les $N$ relevés sélectionnés, le cube divise la somme des taux $E_i$ par le nombre de relevés, sans multiplier une nouvelle fois par 100.
+\[
+ \mathrm{KPI}_2=\frac{\sum_{i=1}^{N} E_i}{N}=0{,}751\,\%.
+\]
+\par{\small\bfseries\color{accent}Code MDX du KPI 2 dans \texttt{Cube\_WAN}}\par
+\begingroup\linespread{1}\selectfont
+\begin{Verbatim}[fontsize=\small,frame=leftline,rulecolor=\color{accent},framerule=1.5pt,framesep=7pt,xleftmargin=10pt,formatcom=\color{encre}]
+CREATE MEMBER CURRENTCUBE.[Measures].[KPI2 Taux d erreur moyen %] AS
+  IIF(
+    [Measures].[Nombre de relevés trafic] = 0,
+    NULL,
+    [Measures].[Taux erreur total]
+    / [Measures].[Nombre de relevés trafic]
+  ),
+  FORMAT_STRING = "#,##0.000";
+\end{Verbatim}
+\endgroup
+\textbf{Comparaison régionale.} Le taux moyen atteint 0,813\pc{} à l'Est et 0,616\pc{} au Centre. L'écart est de 0,197 point de pourcentage. Pour retrouver le résultat global, chaque région doit être pondérée par son nombre de relevés.
+\tableau{Yrr}{\textbf{Région}&\textbf{Relevés internes}&\textbf{Taux moyen}\\\midrule
+Centre&17\,359&0,616\pc\\Est&17\,352&0,813\pc\\Ouest&15\,180&0,781\pc\\Sud&15\,194&0,805\pc\\\midrule
+\textbf{Ensemble}&\textbf{65\,085}&\textbf{0,751\pc}\\}
+\tabcap{Taux d'erreur moyen par région, d'après les résultats du cube}
+\textbf{Décision.} Nous commençons par les interfaces de l'Est et du Sud pour repérer celles dont les erreurs se répètent. Chaque relevé a le même poids, quel que soit le trafic. Le résultat ne permet donc pas de déduire la proportion exacte de paquets erronés sur tout le réseau. Le seuil de 3\pc{} utilisé pour les pertes du prestataire concerne une autre mesure.
+
+\clearpage\titre{KPI 3 --- Quelle occupation le prestataire déclare-t-il ?}
+Chaque ligne valide de \mot{Fait_Prestataire} décrit une liaison à une date donnée. Le cube additionne les valeurs \mot{Occupation_Pct} puis divise le total par le nombre $M$ de déclarations valides.
+\[
+ \mathrm{KPI}_3=\frac{\sum_{j=1}^{M} O_j}{M}=61{,}06\,\% \qquad (M=94).
+\]
+\par{\small\bfseries\color{accent}Code MDX du KPI 3 dans \texttt{Cube\_WAN}}\par
+\begingroup\linespread{1}\selectfont
+\begin{Verbatim}[fontsize=\small,frame=leftline,rulecolor=\color{accent},framerule=1.5pt,framesep=7pt,xleftmargin=10pt,formatcom=\color{encre}]
+CREATE MEMBER CURRENTCUBE.[Measures].[KPI3 Occupation moyenne %] AS
+  IIF(
+    [Measures].[Nombre de relevés prestataire] = 0,
+    NULL,
+    [Measures].[Occupation totale]
+    / [Measures].[Nombre de relevés prestataire]
+  ),
+  FORMAT_STRING = "#,##0.00";
+\end{Verbatim}
+\endgroup
+\textbf{Exemple réel.} Pour LNK-004, les deux déclarations donnent $(96+85)/2=90{,}5\,\%$. Cette liaison intervient donc deux fois dans la moyenne globale. Une liaison documentée une seule fois y a deux fois moins de poids.
+
+\textbf{Décision.} La moyenne de 61,06\pc{} reste inférieure au seuil de 80\pc, mais certaines liaisons le franchissent. Sur LNK-017, l'occupation passe de 83 à 88\pc{} alors que la capacité déclarée passe de 500 à 200 Mbit/s. Nous vérifions la capacité et la période de mesure avant d'attribuer cette hausse au trafic. Le KPI 1 mesure uniquement le sens entrant et suit un autre calendrier.
+
+\clearpage
+\begingroup\small\linespread{1.0}\selectfont\setlength{\parskip}{3pt}\titre{KPI 4 --- Combien de liaisons ont atteint le seuil de saturation ?}
+Nous qualifions une liaison de saturée sur la période dès qu'une déclaration valide atteint ou dépasse 80\pc{} d'occupation. Ce seuil est la règle d'alerte retenue pour le projet. Une liaison peut être comptée même si sa moyenne reste sous le seuil.
+\[
+ \mathrm{KPI}_4=100\,\frac{\mbox{Liaisons avec un maximum supérieur ou égal à 80\,\%}}
+ {\mbox{Nombre de liaisons observées}}
+\]
+\par{\small\bfseries\color{accent}Code MDX du KPI 4 dans \texttt{Cube\_WAN}}\par
+\begingroup\linespread{1}\selectfont
+\begin{Verbatim}[fontsize=\small,frame=leftline,rulecolor=\color{accent},framerule=1.5pt,framesep=7pt,xleftmargin=10pt,formatcom=\color{encre}]
+CREATE MEMBER CURRENTCUBE.[Measures].[KPI4 Liaisons saturées %] AS
+  IIF(
+    COUNT(NONEMPTY(
+      EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+      {[Measures].[Nombre de relevés prestataire]}
+    )) = 0,
+    NULL,
+    100.0 * COUNT(FILTER(
+      NONEMPTY(
+        EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+        {[Measures].[Nombre de relevés prestataire]}
+      ),
+      [Measures].[Occupation max] >= 80
+    ))
+    / COUNT(NONEMPTY(
+      EXISTING [Liaison].[Liaison].[Liaison].MEMBERS,
+      {[Measures].[Nombre de relevés prestataire]}
+    ))
+  ),
+  FORMAT_STRING = "#,##0.00";
+\end{Verbatim}
+\endgroup
+\tableau{P{3.8cm}Yr}{\textbf{Étape}&\textbf{Règle appliquée dans le cube}&\textbf{Effectif}\\\midrule
+Définir le périmètre&Recenser les liaisons du référentiel sur le réseau étudié.&60\\
+Vérifier la couverture&Conserver celles qui possèdent au moins une déclaration valide.&57\\
+Repérer les événements&Compter les déclarations à 80\pc{} ou plus parmi les 94 déclarations valides.&20\\
+Compter les liaisons&Retenir chaque liaison concernée une seule fois, même en cas de récidive.&18\\}
+\tabcap{Passage du nombre de déclarations au nombre de liaisons distinctes}
+\textbf{Résultat.} Sur les 57 liaisons observées, 18 atteignent le seuil au moins une fois, soit $100\times18/57=31{,}58\,\%$, arrondi à 31,6\pc. LNK-004 et LNK-017 comptent chacune deux événements. Cela explique les 20 relevés pour 18 liaisons. Les trois liaisons sans déclaration restent de statut inconnu. Les inclure au dénominateur ramènerait artificiellement le taux à 30\pc.
+
+\textbf{Calcul régional en MDX.} \mot{EXISTING} limite la liste des liaisons au contexte courant, notamment à la région sélectionnée. \mot{NONEMPTY} écarte celles sans déclaration pour la période. \mot{FILTER} retient celles dont l'occupation maximale atteint 80\pc. Enfin, \mot{COUNT} dénombre les liaisons avant le calcul du rapport. Si le dénominateur est nul, \mot{IIF} renvoie \mot{NULL}.
+
+\textbf{Lecture géographique.} Le Centre atteint 43,8\pc, devant l'Est (40,0\pc), l'Ouest (30,8\pc) et le Sud (7,7\pc). Pour obtenir la valeur nationale, nous recalculons le rapport sur toutes les liaisons observées. La moyenne simple des quatre pourcentages donnerait le même poids à des régions de tailles différentes.
+
+\textbf{Décision.} Le Centre est prioritaire pour examiner les dépassements. Pour distinguer une pointe isolée d'un problème récurrent, nous consultons ensuite les dates et les pertes associées. Le KPI 4 mesure la part des liaisons touchées. Il ne mesure ni la durée de saturation ni la part du temps pendant laquelle le réseau est saturé.
+
+\clearpage
+\endgroup\renewcommand{\droite}{Tableau de bord}
 \subsection{Tableau de bord Power BI}
 Le tableau de bord est connecté directement au cube. Il contient une page d'accueil et quatre pages d'analyse.
 \preuve{.93}{vue5}{Vue d'ensemble : débits moyens, KPI et classement des liaisons}
@@ -362,6 +488,8 @@ La perte moyenne déclarée est de 1,92\pc. Elle atteint le seuil de 3\pc{} dans
 
 \clearpage
 \renewcommand{\droite}{Recommandations et limites}
+\setlength{\parskip}{3pt}
+\linespread{1.02}\selectfont
 \section{Recommandations et limites}
 \subsection{Recommandations}
 \tableau{P{1.9cm}YY}{\textbf{Priorité}&\textbf{Constat}&\textbf{Action proposée}\\\midrule
@@ -384,9 +512,13 @@ La comparaison des deux sources, qui n'ont pas le même grain, nous a aussi dema
 Nous pourrions travailler sur des données réelles et utiliser les versions payantes des logiciels.
 
 \liminaire{Conclusion}
+La Business Intelligence (BI), ou informatique décisionnelle, aide les organisations à prendre des décisions à partir de données issues de plusieurs sources. Elle permet aux équipes de définir des indicateurs communs, de suivre leur évolution et de comparer les résultats obtenus aux objectifs fixés. La pertinence de ces comparaisons dépend de la qualité des données et de la compréhension de ce que mesure chaque indicateur.
+
+
 Ce projet nous a permis de réaliser les étapes d'une solution décisionnelle : la base opérationnelle, l'entrepôt, l'ETL avec ses contrôles, le cube et le tableau de bord. Sur les 57 liaisons observées, 18 ont atteint le seuil de 80\pc. Les cas de Tizi Ouzou et de Batna sont les premiers à examiner. Avant d'augmenter une capacité, il faut vérifier les conditions de mesure et compléter les données du prestataire.
 
 \clearpage
+\setlength{\parskip}{6pt}\linespread{1.09}\selectfont
 \renewcommand{\droite}{Annexe}
 \liminaire{Annexe. Reproduction du projet}
 \textbf{Dépôt GitHub du groupe :} {\small\url{https://github.com/imanesaad-code/Projet-BI-Groupe4}}
