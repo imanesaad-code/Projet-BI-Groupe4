@@ -1,0 +1,405 @@
+% Projet BI 04. Conserver figs/ dans le même dossier. Compiler trois fois avec pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,upquote}
+\usepackage[margin=24mm,top=25mm,bottom=24mm,headheight=16pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,fancyhdr,tikz,caption,titlesec}
+\usetikzlibrary{shapes.geometric}
+\usepackage{amssymb}
+% À appeler dans la section du chapitre 6 sur la traçabilité.
+\newcommand{\journalisationChapitreSix}{Nous avons également suivi les volumes de données pendant le chargement. Dans notre configuration, le lanceur \mot{09_Executer.py} assure la journalisation des trois packages SSIS dans \mot{etl_Journal_Execution}. Un lancement direct par la touche F5 dans Visual Studio exécute le package sans alimenter ce journal.}
+\usepackage[hidelinks,unicode]{hyperref}
+\definecolor{encre}{HTML}{19384B}
+\definecolor{accent}{HTML}{23645F}
+\definecolor{brume}{HTML}{EFF4F5}
+\hypersetup{pdftitle={Projet BI 04 - Analyse du trafic et de la bande passante WAN},
+pdfauthor={REMDANI Mayas, SAAD Imane, SOUTTOU Zineddine, SIDI AHMED Aghiles}}
+\renewcommand{\contentsname}{Sommaire}
+\renewcommand{\listfigurename}{Liste des figures}
+\renewcommand{\listtablename}{Liste des tableaux}
+\renewcommand{\tablename}{Tableau}
+\captionsetup{hypcap=false,font=small,labelfont=bf,labelsep=period,skip=6pt}
+\newcommand{\gauche}{Pages liminaires}
+\newcommand{\droite}{Projet BI 04}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{encre}\gauche}\fancyhead[R]{\small\itshape\droite}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.32}
+\linespread{1.09}
+\raggedbottom\emergencystretch=2em
+\titleformat{\section}{\Large\bfseries\color{encre}}{Chapitre \thesection.}{.45em}{}
+\titleformat{\subsection}{\large\bfseries\color{encre}}{\thesubsection}{.5em}{}
+\titlespacing*{\section}{0pt}{0pt}{9pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\src}[1]{{\footnotesize\itshape\color{encre}#1\par}}
+\newcommand{\pc}{\,\%}
+\newcommand{\mot}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\titre}[1]{\par\medskip{\large\bfseries\color{accent}#1\par}}
+\newcommand{\liminaire}[1]{\phantomsection\addcontentsline{toc}{section}{#1}\section*{#1}}
+\newcommand{\tabcap}[1]{\begingroup\captionof{table}{#1}\ifdefined\repereBI\label{\repereBI}\fi\endgroup}
+\newcommand{\figcap}[1]{\begingroup\captionof{figure}{#1}\ifdefined\repereBI\label{\repereBI}\fi\endgroup}
+\newcommand{\tableau}[2]{\par\smallskip\begingroup\small\renewcommand{\arraystretch}{1.22}\begin{tabularx}{\linewidth}{@{}#1@{}}\toprule#2\bottomrule\end{tabularx}\endgroup\par}
+\newcommand{\schema}[1]{\par\smallskip\begingroup\centering\begin{tikzpicture}[font=\small\sffamily,trait/.style={draw=encre,thick},fleche/.style={trait,->,>=stealth}]#1\end{tikzpicture}\par\endgroup}
+\newcommand{\preuve}[3]{\par\begingroup\centering\includegraphics[width=#1\linewidth]{figs/#2.png}\par\figcap{#3}\endgroup}
+\newcommand{\duo}[5]{\par\begingroup\centering\includegraphics[width=#1\linewidth]{figs/#2.png}\hspace{.04\linewidth}\includegraphics[width=#3\linewidth]{figs/#4.png}\par\figcap{#5}\endgroup}
+\newcommand{\coche}{\tikz[baseline=-.4ex]\draw[accent,line width=1.1pt] (0,0)--(.08,-.08)--(.26,.15);}
+\usepackage{needspace}
+\begin{document}
+\pagenumbering{gobble}
+\begin{titlepage}
+\centering
+République Algérienne Démocratique et Populaire\\[4pt]
+Ministère de l'Enseignement Supérieur et de la Recherche Scientifique
+\par\vspace{9mm}
+{\Large\bfseries Université Mouloud Mammeri de Tizi Ouzou\par}
+Faculté de Génie Électrique et d'Informatique\\
+Département d'Informatique
+\vfill
+{\large 5\textsuperscript{e} année ingénieur en Réseaux Informatiques\par}
+{\large Module de Business Intelligence\par}
+\vspace{12mm}
+{\large\scshape Rapport de projet \enspace$\cdot$\enspace BI 04\par}
+\medskip{\color{encre}\rule{\linewidth}{1.1pt}}\par\medskip
+{\fontsize{26}{32}\selectfont\bfseries\color{encre}Analyse du trafic et de la\\bande passante WAN\par}
+\medskip{\color{encre}\rule{\linewidth}{1.1pt}}\par
+\medskip
+{\large Suivi des liaisons intersites de janvier à juin 2026\par}
+\vfill
+\begin{minipage}[t]{.51\linewidth}\raggedright
+{\large\bfseries Réalisé par}\\[8pt]
+REMDANI Mayas\\
+SAAD Imane\\
+SOUTTOU Zineddine\\
+SIDI AHMED Aghiles
+\end{minipage}%
+\begin{minipage}[t]{.37\linewidth}\raggedright
+{\large\bfseries Enseignantes}\\[8pt]
+Mme Samia Lazib\\
+Mme Roza Lachi
+\end{minipage}
+\vfill
+\textbf{Année universitaire 2026--2027}
+\end{titlepage}
+\pagenumbering{roman}
+\liminaire{Remerciements}
+Nous remercions Mme Samia Lazib et Mme Roza Lachi pour leurs conseils en cours et en travaux pratiques.
+\medskip
+\liminaire{Résumé}
+Ce projet porte sur le trafic et la bande passante d'un réseau WAN simulé : 30 sites reliés à un centre informatique à Alger par 60 liaisons, de janvier à juin 2026. Nous avons réuni les mesures des interfaces et le fichier CSV d'un prestataire dans un entrepôt de données, puis nous avons construit un cube SSAS et un tableau de bord Power BI. Sur les 57 liaisons suivies par le prestataire, 18 ont atteint au moins une fois le seuil de 80\pc{} d'occupation, soit 31,6\pc.
+
+\textbf{Mots-clés :} Business Intelligence, trafic WAN, entrepôt de données, ETL, cube OLAP, tableau de bord.
+\clearpage
+\renewcommand{\droite}{Sommaire}
+\begingroup\setlength{\parskip}{0pt}\small\tableofcontents\endgroup
+\clearpage
+\pagenumbering{arabic}
+\renewcommand{\gauche}{Projet BI 04}
+\renewcommand{\droite}{Introduction}
+\liminaire{Introduction}
+Dans un réseau WAN, les liaisons entre les sites ont des capacités limitées. Une liaison trop chargée ralentit le travail des utilisateurs, et une liaison surdimensionnée coûte cher. Le responsable réseau a donc besoin d'indicateurs pour savoir quelles liaisons surveiller.
+
+Nos données viennent de deux sources : les relevés des interfaces des routeurs et un fichier CSV du prestataire. La question de notre projet est la suivante :
+\begin{quote}\itshape Comment exploiter ces deux sources pour repérer les liaisons saturées ou avec beaucoup de pertes, et proposer des actions de dimensionnement ?\end{quote}
+Le rapport suit les étapes du projet : analyse des besoins, système opérationnel, modèle multidimensionnel, ETL et qualité, analyses et tableau de bord, puis recommandations. L'étude est descriptive. Nous ne faisons pas de prédiction.
+
+\clearpage
+\renewcommand{\droite}{Contexte et besoins}
+\section{Contexte et besoins}
+\subsection{Le réseau étudié}
+Le réseau compte 31 sites (30 sites sources et le centre d'Alger), 62 routeurs, 60 liaisons et 60 interfaces surveillées. Chaque site source a une liaison principale et une liaison de secours.
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,
+site/.style={draw=encre,fill=brume,align=center,minimum width=4.55cm,minimum height=1.05cm,rounded corners=1.5pt},
+prin/.style={draw=encre,line width=1pt},sec/.style={draw=accent,dashed,line width=1pt}]
+\node[site,fill=encre,text=white,minimum width=6.3cm] (dc) at (0,0) {\textbf{Centre informatique principal}\\Alger};
+\foreach \x/\n/\a/\b/\p/\s/\v in {-5.3/Tizi Ouzou/003/004/1000/500/-2,0/Oran/005/006/1000/500/0,5.3/Batna/017/018/500/200/2}{
+\node[site] at (\x,-3.15) {\textbf{\n}\\\footnotesize LNK-\a\hspace{6mm}LNK-\b};
+\draw[prin] (\x-1.05,-2.62)--(\v-.43,-.53);
+\draw[sec] (\x+1.05,-2.62)--(\v+.43,-.53);}
+\draw[prin] (-4.1,-4.25)--(-3,-4.25);\node[anchor=west] at (-2.85,-4.25){Principale};
+\draw[sec] (.55,-4.25)--(1.65,-4.25);\node[anchor=west] at (1.80,-4.25){Secours};
+\end{tikzpicture}
+\captionof{figure}{Extrait du réseau WAN reliant trois sites au centre d'Alger}\label{fig:reseau}
+\end{center}
+\begingroup
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}\toprule
+\textbf{Classe de site}&\textbf{Sites}&\textbf{Principale (Mbit/s)}&\textbf{Secours (Mbit/s)}\\\midrule
+Siège&3&1\,000&500\\
+Agence régionale&7&500&200\\
+Agence&12&200&100\\
+Petite agence&8&100&100\\\bottomrule
+\end{tabularx}\endgroup
+\begingroup\captionof{table}{Capacités par classe de site dans le référentiel interne}\label{tab:capacites}\endgroup
+\subsection{Les deux sources}
+\tableau{P{3cm}YY}{\textbf{Point}&\textbf{Base interne WAN\_OLTP}&\textbf{Fichier CSV du prestataire}\\\midrule
+Contenu&Débits, octets et taux d'erreur des interfaces&Capacité, occupation et perte des liaisons\\
+Fréquence&Toutes les 4 heures&Une date, sans heure ; mesures irrégulières\\
+Volume extrait&65\,150 relevés&100 lignes\\
+Problèmes&Doublons, valeurs aberrantes, libellés différents&Formats de date, codes en minuscules, références en conflit\\}
+\tabcap{Comparaison des deux sources}
+\subsection{Besoins décisionnels}
+\tableau{Y P{4.3cm} P{3.6cm}}{\textbf{Besoin}&\textbf{Indicateur}&\textbf{Axes}\\\midrule
+Suivre l'évolution du trafic&Débits moyens et pic&Mois, site, liaison\\
+Comparer l'occupation déclarée&Occupation moyenne et maximale&Mois, liaison\\
+Repérer la saturation et les pertes&Liaisons à 80\pc{} d'occupation ou 3\pc{} de perte&Liaison, région\\
+Surveiller la qualité&Taux d'erreur interne&Période, wilaya\\
+Prioriser les actions&Alertes simples et doubles&Liaison\\}
+\tabcap{Besoins décisionnels et axes d'analyse}
+Trois acteurs utilisent la solution : le responsable réseau (priorités), l'analyste réseau (examen des alertes) et l'administrateur BI (chargement et contrôle des données).
+
+\clearpage
+\renewcommand{\droite}{Système opérationnel}
+\section{Système opérationnel}
+\subsection{Modèle conceptuel}
+Le modèle contient huit entités : la géographie (région, wilaya, commune, site), les équipements (routeur, liaison, interface) et les relevés de trafic.
+\newcommand{\ent}[5]{\node[draw=encre,anchor=north,inner sep=0pt,fill=white] (#1) at (#2,#3) {\begin{tabular}{@{\hspace{4pt}}p{3.47cm}@{\hspace{4pt}}}\rowcolor{brume}\bfseries #4\\\hline #5\end{tabular}};}
+\begingroup\renewcommand{\arraystretch}{1.05}
+\schema{
+\ent{r}{0}{0}{Région}{\underline{IDRegion}\\NomRegion}
+\ent{w}{6}{0}{Wilaya}{\underline{IDWilaya}\\NomWilaya}
+\ent{c}{12}{0}{Commune}{\underline{IDCommune}\\NomCommune}
+\ent{s}{12}{-4.1}{Site}{\underline{SiteID}\\CodeSite\\NomSite\\TypeSite}
+\ent{t}{6}{-4.1}{Routeur}{\underline{RouterID}\\HostName\\IPManagement\\Modele}
+\ent{l}{12}{-9.3}{Liaison WAN}{\underline{LiaisonID}\\CodeLiaison\\TypeLiaison\\Capacite\_Mbps\\Operateur}
+\ent{i}{6}{-9.3}{Interface réseau}{\underline{InterfaceID}\\NomInterface\\BandePassante\\StatutAdmin}
+\ent{m}{0}{-9.3}{Relevé de trafic}{\underline{ReleveID}\\DateHeureReleve\\DebitEntrant\_Mbps\\DebitSortant\_Mbps\\OctetsEntrants\\OctetsSortants\\TauxErreur\_Pct}
+\begin{scope}[font=\sffamily\scriptsize]
+\foreach \a/\b/\v/\u/\z in {r/w/regroupe/{(0,N)}/{(1,1)},w/c/contient/{(0,N)}/{(1,1)},t/s/héberge/{(1,1)}/{(0,N)},m/i/produit/{(1,1)}/{(0,N)},i/l/dessert/{(1,1)}/{(0,N)}}{
+\draw[trait] (\a.east)--node[above,pos=.17]{\u}node[above,pos=.83]{\z}node[below]{\v}(\b.west);}
+\foreach \a/\b/\v in {c/s/localise,t/i/porte}{
+\draw[trait] (\a.south)--node[right,pos=.15]{(0,N)}node[right,pos=.85]{(1,1)}node[fill=white]{\v}(\b.north);}
+\foreach \x/\v in {-1/source,1/cible}{
+\draw[trait] ([xshift=\x cm]s.south)--node[right,pos=.16]{(0,N)}node[right,pos=.84]{(1,1)}node[fill=white]{\v}([xshift=\x cm]l.north);}
+\end{scope}}
+\endgroup
+\begingroup\captionof{figure}{Entités, identifiants et cardinalités du modèle opérationnel}\label{fig:mcd}\endgroup
+\subsection{Modèle relationnel}
+\begingroup
+
+\newcommand{\rel}[2]{\par\hangindent=8mm\hangafter=1\textbf{\color{encre}#1}\enspace(#2)\par}
+\newcommand{\fk}[1]{\textit{\##1}}
+\rel{Region}{\underline{IDRegion}, NomRegion}
+\rel{Wilaya}{\underline{IDWilaya}, NomWilaya, \fk{IDRegion}}
+\rel{Commune}{\underline{IDCommune}, NomCommune, \fk{IDWilaya}}
+\rel{Site}{\underline{SiteID}, CodeSite, NomSite, TypeSite, \fk{IDCommune}}
+\rel{Routeur}{\underline{RouterID}, HostName, IPManagement, Modele, \fk{SiteID}}
+\rel{LiaisonWAN}{\underline{LiaisonID}, CodeLiaison, TypeLiaison, Capacite\_Mbps, Operateur, \fk{SiteSourceID}, \fk{SiteCibleID}}
+\rel{InterfaceReseau}{\underline{InterfaceID}, NomInterface, BandePassante, StatutAdmin, \fk{RouterID}, \fk{LiaisonID}}
+\rel{ReleveTrafic}{\underline{ReleveID}, DateHeureReleve, DebitEntrant\_Mbps, DebitSortant\_Mbps, OctetsEntrants, OctetsSortants, TauxErreur\_Pct, \fk{InterfaceID}}
+\src{Une clé primaire est soulignée. Le symbole \# désigne une clé étrangère.}
+\endgroup
+\figcap{Modèle relationnel des huit tables de WAN\_OLTP}
+\subsection{Règles de gestion}
+\begin{itemize}
+\item Un site appartient à une commune et peut héberger plusieurs routeurs.
+\item Une liaison relie un site source et un site cible différents. Son code est unique et sa capacité est positive.
+\item Une interface dépend d'un routeur et d'une liaison.
+\item Les débits et les octets sont positifs ou nuls, et le taux d'erreur est entre 0 et 100\pc.
+\item Deux relevés de la même interface au même instant sont des doublons.
+\end{itemize}
+\subsection{Génération des données}
+Le script Python \mot{02_Donnees.py} crée les référentiels puis six relevés par jour et par interface. La graine est fixée à 42, ce qui permet de reproduire le même jeu. Nous avons aussi ajouté volontairement des anomalies pour tester le nettoyage.
+\tableau{Yr}{\textbf{Anomalie introduite}&\textbf{Effectif}\\\midrule
+Relevés retirés&40\\Doublons ajoutés&30\\Débits supérieurs à la capacité&15\\Taux d'erreur aberrants&10\\Deux débits nuls&10\\Octets nuls avec un débit positif&10\\Libellés mal écrits&32\\\midrule\textbf{Total}&\textbf{147}\\}
+\tabcap{Anomalies introduites par le générateur}
+
+\clearpage
+\renewcommand{\droite}{Modèle multidimensionnel}
+\section{Modèle multidimensionnel}
+Nous avons suivi les quatre étapes de Kimball vues en cours.
+\subsection{Processus, grain, dimensions et faits}
+\tableau{P{2.7cm}YY}{\textbf{Étape}&\textbf{Trafic interne}&\textbf{Suivi du prestataire}\\\midrule
+1. Processus&Surveiller le trafic des interfaces&Suivre la qualité déclarée des liaisons\\
+2. Grain&Une mesure d'une interface à un instant&Une déclaration d'une liaison à une date\\
+3. Dimensions&Date, Liaison, Interface&Date, Liaison\\
+4. Mesures&Débits, octets, taux d'erreur&Capacité, occupation, perte\\}
+\tabcap{Les quatre étapes de la conception}
+Les deux sources n'ont pas le même grain. Nous avons donc créé deux tables de faits : \mot{Fait_Trafic} et \mot{Fait_Prestataire}.
+\tableau{P{2.7cm}Y}{\textbf{Table}&\textbf{Attributs principaux}\\\midrule
+Dim\_Date&DateKey (PK), date, jour, mois, trimestre, année\\
+Dim\_Liaison&LiaisonKey (PK), code, capacité, opérateur, site source et cible, commune, wilaya, région\\
+Dim\_Interface&InterfaceKey (PK), bande passante, routeur, site du routeur\\
+Fait\_Trafic&ReleveID (PK), DateKey, LiaisonKey, InterfaceKey, date et heure, mesures\\
+Fait\_Prestataire&LiaisonKey et DateKey (PK), référence externe, prestataire, mesures\\}
+\tabcap{Schéma logique de l'entrepôt WAN\_DW}
+\subsection{Hiérarchies}
+\schema{
+\foreach \nom/\y in {Calendrier/0,Emplacement/-1.43,Équipement/-2.86}{
+\node[anchor=east,font=\small\bfseries] at (-.20,\y){\nom};}
+\foreach \x/\y/\t in {1/0/Année,4/0/Trimestre,7/0/Mois,10/0/Jour,1/-1.43/Région,3.5/-1.43/Wilaya,6/-1.43/Commune,8.5/-1.43/Site source,11/-1.43/Liaison,1/-2.86/Site routeur,4/-2.86/Routeur,7/-2.86/Interface}{
+\node[font=\sffamily\footnotesize,minimum width=2.15cm,minimum height=.78cm,fill=brume,draw=encre] at (\x,\y){\t};}
+\foreach \x in {1,4,7}\draw[fleche] (\x+1.08,0)--(\x+1.91,0);
+\foreach \x in {1,3.5,6,8.5}\draw[fleche] (\x+1.08,-1.43)--(\x+1.41,-1.43);
+\foreach \x in {1,4}\draw[fleche] (\x+1.08,-2.86)--(\x+1.91,-2.86);}
+\figcap{Niveaux de détail des trois hiérarchies définies dans SSAS}
+\subsection{Dimensions conformes}
+Date et Liaison sont partagées par les deux faits.
+\tableau{P{3.1cm}YY}{\textbf{Critère}&\textbf{Dim\_Date}&\textbf{Dim\_Liaison}\\\midrule
+Définition&Jour du calendrier&Liaison WAN du référentiel\\
+Attributs et hiérarchies&Les mêmes pour les deux faits&Les mêmes pour les deux faits\\
+Correspondance des clés&Date du relevé ou date du CSV convertie en DateKey&Code de la liaison normalisé puis LiaisonKey\\
+Règle&Une ligne par jour&Une référence inconnue n'est pas chargée\\}
+\tabcap{Justification des dimensions conformes}
+\tableau{Yccc}{\textbf{Processus métier}&\textbf{Dim\_Date}&\textbf{Dim\_Liaison}&\textbf{Dim\_Interface}\\\midrule
+Surveiller le trafic&\coche&\coche&\coche\\
+Suivre les déclarations&\coche&\coche&---\\}
+\tabcap{Matrice Bus des processus et des dimensions}
+\subsection{Constellation}
+\schema{
+\foreach \a/\x/\y/\t in {d/0/0/Dim\_Date,l/0/-5.1/Dim\_Liaison,i/-5.5/-5.1/Dim\_Interface}{
+\node[draw=encre,fill=brume,minimum width=4.4cm,minimum height=1.27cm,align=center] (\a) at (\x,\y){\bfseries\t};}
+\node[draw=encre,fill=encre,text=white,minimum width=5.9cm,minimum height=2cm,align=center] (t) at (-4.5,-2.55){\bfseries Fait\_Trafic\\ReleveID, DateKey, LiaisonKey\\InterfaceKey, DateHeureReleve\\Débits, octets, taux d'erreur};
+\node[draw=encre,fill=encre,text=white,minimum width=5.9cm,minimum height=2cm,align=center] (p) at (4.5,-2.55){\bfseries Fait\_Prestataire\\LiaisonKey, DateKey\\RefReleveExterne, Prestataire\\Capacité, occupation, perte};
+\foreach \a/\b in {d/t,d/p,l/t,l/p,i/t}\draw[fleche] (\a)--node[fill=white,inner sep=1pt,font=\scriptsize]{$1:N$}(\b);}
+\figcap{Constellation de WAN\_DW et relations entre dimensions et faits}
+Nous avons choisi la constellation car elle garde le grain de chaque source. Les deux faits ne sont jamais joints ligne par ligne : on les agrège d'abord par liaison et par mois, sinon une déclaration serait comptée plusieurs fois.
+\subsection{Additivité des mesures}
+\tableau{P{3cm}Y}{\textbf{Type}&\textbf{Mesures et règle}\\\midrule
+Additives&Octets : on peut les additionner.\\
+Semi-additives&Débits et capacités : somme possible entre liaisons au même instant, pas dans le temps.\\
+Non additives&Taux d'erreur, d'occupation et de perte : moyenne ou maximum, jamais de somme.\\}
+\tabcap{Additivité des mesures}
+
+\clearpage
+\renewcommand{\droite}{ETL et qualité}
+\section{Intégration et qualité des données}
+\subsection{Architecture}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={draw=encre,fill=brume,rounded corners=2pt,align=center,font=\small,minimum height=.87cm,minimum width=2.5cm},>=stealth]
+\node(s) at (0,0){WAN\_OLTP};\node(c) at (0,-1.5){CSV};
+\node(t) at (3.45,-1.5){Staging};\node(o) at (3.45,0){ODS};
+\node(d) at (6.85,0){WAN\_DW};\node(a) at (10.15,0){Cube SSAS};
+\node(b) at (10.15,-1.5){Power BI};\node(j) at (6.85,-1.5){Journal ETL};
+\draw[->] (s)--node[above,draw=none,fill=none,minimum width=0cm,minimum height=0cm]{01}(o);
+\draw[->](c)--node[above,draw=none,fill=none,minimum width=0cm,minimum height=0cm]{02}(t);
+\draw[->](t)--(o);\draw[->](o)--node[above,draw=none,fill=none,minimum width=0cm,minimum height=0cm]{03}(d);
+\draw[->](d)--(a);\draw[->](a)--(b);
+\draw[dashed,->](o.south east)--(j.north west);\draw[dashed,->](d)--(j);
+\end{tikzpicture}
+\figcap{De la collecte à la restitution et au contrôle des lots}
+\end{center}
+La base \mot{WAN_ODS} contient la zone de staging et l'ODS. Nous avons choisi l'ETL pour nettoyer les données avant de les charger dans l'entrepôt. Le chargement est complet : les tables sont vidées puis rechargées à chaque lot.
+\subsection{Les trois packages SSIS}
+\textbf{Package 01 : extraction de WAN\_OLTP.} Il charge les huit tables dans l'ODS et corrige les libellés.
+\duo{0.33}{p1}{0.29}{ods}{Package 01 et effectifs de l'ODS}
+\textbf{Package 02 : fichier du prestataire.} Il charge le CSV en staging, puis sépare les lignes valides des lignes écartées.
+\duo{0.14}{p2}{0.34}{csv}{Package 02 et répartition des 100 lignes}
+\textbf{Package 03 : chargement de l'entrepôt.} Il charge d'abord les dimensions, puis les faits.
+\duo{0.55}{p3}{0.27}{dw}{Package 03 et effectifs de l'entrepôt}
+\subsection{Règles de qualité}
+\tableau{P{3cm}YP{4.6cm}}{\textbf{Traitement}&\textbf{Cas}&\textbf{Action}\\\midrule
+Correction&Espaces, majuscules et minuscules, accents, formats de date&Harmonisation puis chargement\\
+Rejet (CSV)&Même référence pour deux liaisons différentes&Les deux lignes sont écartées\\
+Quarantaine (CSV)&Liaison inconnue, doublon, valeur absente ou hors limites, date illisible&Ligne conservée avec son motif\\
+Rejet (trafic)&Même interface au même instant&Un seul relevé est gardé\\
+Quarantaine (trafic)&Débit supérieur à la bande passante, deux débits nuls, erreur supérieure à 50\pc&Ligne conservée à part\\}
+\tabcap{Règles de correction, de rejet et de quarantaine}
+\preuve{.62}{rejets}{Lignes du CSV écartées, avec leur motif}
+\subsection{Comptes des enregistrements et journal}
+\tableau{Yrrrrr}{\textbf{Flux}&\textbf{Lus}&\textbf{Corrigés}&\textbf{Rejetés}&\textbf{Quarantaine}&\textbf{Chargés}\\\midrule
+OLTP vers ODS (8 tables)&65\,427&32&0&0&65\,427\\
+CSV vers ODS&100&4&2&4&94\\
+Trafic vers DW&65\,150&0&30&35&65\,085\\}
+\tabcap{Bilan d'un lot complet (les lignes corrigées sont incluses dans les chargées)}
+Le script \mot{09_Executer.py} lance les trois packages et enregistre les compteurs dans la table \mot{etl_Journal_Execution}. Après deux lots, les résultats sont identiques, ce qui montre que le chargement est reproductible. Les contrôles SQL vérifient aussi les références et la concordance des sommes entre l'ODS et l'entrepôt.
+\preuve{1}{audit}{Journal des exécutions : lignes lues, rejetées et chargées}
+
+\bigskip
+\renewcommand{\droite}{Cube et analyses}
+\section{Cube et analyses}
+\subsection{Le cube SSAS}
+Le cube \mot{Cube_WAN} contient deux groupes de mesures (Trafic et Prestataire). Nous pouvons détailler par région puis wilaya (\textit{drill-down}), remonter (\textit{roll-up}), filtrer un mois (\textit{slice}), croiser plusieurs filtres (\textit{dice}) et échanger les lignes et les colonnes (\textit{pivot}).
+\preuve{1}{globalres}{Résultats globaux du cube}
+\preuve{.85}{reg}{Résultats par région}
+\subsection{Les cinq requêtes analytiques}
+Les requêtes SQL complètes sont dans le fichier \mot{14_Captures.sql}.
+\needspace{8cm}
+\titre{Q1. Comment évolue le débit entrant par site ?}
+\preuve{.33}{ss24}{Débit entrant mensuel, extrait pour Adrar et Alger}
+À Alger, le débit moyen passe de 120,39 Mbit/s en janvier à 126,92 Mbit/s en juin. À Adrar, il reste proche de 14,5 Mbit/s. La hausse n'est donc pas la même pour tous les sites.
+\needspace{8cm}
+\titre{Q2. Quelles liaisons utilisent le plus leur bande passante ?}
+\preuve{.48}{ss25}{Dix premières liaisons par taux d'utilisation}
+LNK-011 est en tête (26,00\pc), suivie de LNK-007 (25,99\pc) et LNK-017 (25,89\pc). Ce taux vient des mesures internes, il est différent de l'occupation déclarée par le prestataire.
+\needspace{8cm}
+\titre{Q3. Quelle occupation le prestataire déclare-t-il ?}
+\preuve{.48}{ss26}{Déclarations par liaison et par mois, extrait}
+Pour LNK-004, l'occupation est de 96\pc{} en janvier et 85\pc{} en juin. La capacité déclarée en janvier (1\,000 Mbit/s) ne correspond pas à celle du référentiel (500 Mbit/s) : elle est à vérifier.
+\needspace{8cm}
+\titre{Q4. Quelles liaisons sont en alerte ?}
+\preuve{.29}{ss27}{Liste des alertes (extrait) et répartition}
+Au total, 27 liaisons sont en alerte : 12 pour l'occupation seule, 9 pour la perte seule et 6 pour les deux. Seules LNK-004 et LNK-017 atteignent au moins deux fois le seuil d'occupation.
+\needspace{8cm}
+\titre{Q5. Comment comparer les deux sources pour LNK-017 (Batna) ?}
+Chaque source est d'abord agrégée par liaison et par mois, puis les deux résultats sont joints.
+\preuve{.70}{ss28}{LNK-017 : utilisation interne et déclarations par mois}
+De février à avril, l'utilisation interne change peu (25,72 à 26,09\pc), alors que l'occupation déclarée passe de 83 à 88\pc. Dans le même temps, la capacité déclarée passe de 500 à 200 Mbit/s. La hausse de l'occupation ne prouve donc pas une hausse du trafic.
+\subsection{Les quatre KPI}
+\tableau{P{3.4cm}YrP{3.5cm}}{\textbf{KPI}&\textbf{Calcul}&\textbf{Valeur}&\textbf{Utilité}\\\midrule
+KPI1. Utilisation entrante&Moyenne de (débit entrant / bande passante)&12,14\pc&Comparer la charge des interfaces\\
+KPI2. Taux d'erreur&Moyenne des taux d'erreur internes&0,751\pc&Surveiller la qualité\\
+KPI3. Occupation&Moyenne des occupations déclarées&61,06\pc&Suivre le prestataire\\
+KPI4. Liaisons saturées&Liaisons ayant atteint 80\pc{} / liaisons observées (18/57)&31,6\pc&Fixer les priorités\\}
+\tabcap{Définition et valeurs des quatre KPI sur le semestre}
+Les trois liaisons sans déclaration ne sont pas comptées dans le KPI4, car nous ne savons pas si elles sont saturées.
+
+\clearpage
+\renewcommand{\droite}{Tableau de bord}
+\subsection{Tableau de bord Power BI}
+Le tableau de bord est connecté directement au cube. Il contient une page d'accueil et quatre pages d'analyse.
+\preuve{.93}{vue5}{Vue d'ensemble : débits moyens, KPI et classement des liaisons}
+\preuve{.93}{vue4}{Analyse géographique}
+Le Centre a la plus forte part de liaisons saturées (43,8\pc), devant l'Est (40,0\pc), l'Ouest (30,8\pc) et le Sud (7,7\pc).
+\clearpage
+\preuve{.93}{vue3}{Trafic et capacité}
+La carte des relevés saturés affiche 20 relevés. Ils correspondent à 18 liaisons, car une liaison peut dépasser le seuil plusieurs fois.
+\preuve{.93}{vue2}{Qualité de service : pertes, erreurs et priorités}
+La perte moyenne déclarée est de 1,92\pc. Elle atteint le seuil de 3\pc{} dans 16 relevés, qui concernent 15 liaisons.
+
+\clearpage
+\renewcommand{\droite}{Recommandations et limites}
+\section{Recommandations et limites}
+\subsection{Recommandations}
+\tableau{P{1.9cm}YY}{\textbf{Priorité}&\textbf{Constat}&\textbf{Action proposée}\\\midrule
+Haute&Tizi Ouzou : la liaison de secours LNK-004 atteint 96\pc{} en janvier et 85\pc{} en juin.&Vérifier s'il y a eu des bascules à ces dates avant d'augmenter la capacité.\\
+Haute&Batna : sur LNK-017, la capacité déclarée passe de 500 à 200 Mbit/s et l'occupation atteint 88\pc.&Demander au prestataire la capacité contractuelle et les conditions de mesure.\\
+Moyenne&6 liaisons dépassent à la fois le seuil d'occupation et le seuil de perte.&Comparer les dates des alertes, puis diagnostiquer ces liaisons en premier.\\
+Moyenne&Le prestataire ne couvre que 57 liaisons sur 60.&Demander les relevés des trois liaisons manquantes.\\}
+\tabcap{Recommandations proposées à partir des indicateurs}
+\subsection{Limites}
+\begin{itemize}
+\item Les données internes sont simulées : les résultats ne décrivent pas un réseau réel.
+\item Les deux sources n'ont pas la même fréquence et le fichier externe n'a pas d'heure. La comparaison par mois situe les observations mais ne prouve pas une cause.
+\item Dix relevés ont des octets entrants nuls malgré un débit positif. Ils ne sont pas filtrés, les volumes sont donc à lire avec prudence.
+\item Le rechargement complet ne garde pas l'historique des changements de capacité.
+\end{itemize}
+\subsection{Difficultés rencontrées}
+La partie la plus difficile pour nous a été le choix des KPI et la réalisation du tableau de bord. Nous n'avions pas encore assez d'expérience pour savoir quels indicateurs sont vraiment utiles à la décision, et Power BI était un nouveau logiciel pour nous. Nous sommes repartis des besoins décisionnels pour choisir les indicateurs, puis nous avons appris l'outil au fur et à mesure.
+
+La comparaison des deux sources, qui n'ont pas le même grain, nous a aussi demandé de la réflexion.
+\subsection{Perspectives}
+Nous pourrions conserver l'historique des capacités avec une dimension à évolution lente de type 2 et demander au prestataire des mesures horodatées.
+
+\liminaire{Conclusion}
+Ce projet nous a permis de réaliser les étapes d'une solution décisionnelle : la base opérationnelle, l'entrepôt, l'ETL avec ses contrôles, le cube et le tableau de bord. Sur les 57 liaisons observées, 18 ont atteint le seuil de 80\pc. Les cas de Tizi Ouzou et de Batna sont les premiers à examiner. Avant d'augmenter une capacité, il faut vérifier les conditions de mesure et compléter les données du prestataire.
+
+\clearpage
+\renewcommand{\droite}{Annexe}
+\liminaire{Annexe. Reproduction du projet}
+\textbf{Dépôt GitHub du groupe :} {\small\url{https://github.com/imanesaad-code/Projet-BI-Groupe4}}
+
+\textbf{Outils :} SQL Server, SSMS, Visual Studio (SSIS et SSAS), Power BI Desktop, Python avec \mot{pyodbc}. Le projet doit être placé dans \mot{D:\WAN_V2}.
+\begin{enumerate}
+\item Sur une instance vierge, exécuter \mot{01_Source.sql}, puis lancer \mot{02_Donnees.py}.
+\item Exécuter dans SSMS les scripts 03, 04, 05 et 08 dans cet ordre.
+\item Lancer les packages avec la commande \mot{py 09_Executer.py --executer}.
+\item Vérifier les résultats avec \mot{06_Controles.sql} et \mot{10_Controles.sql}.
+\item Déployer et traiter le cube (\mot{WAN_Cube.sln}), puis ouvrir \mot{TableauDeBord_WAN.pbix}.
+\end{enumerate}
+Le détail des commandes est dans le fichier \mot{README.md} du dépôt.
+\end{document}
